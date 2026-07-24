@@ -21,7 +21,8 @@ class Exercise(db.Model):
     workouts = db.relationship(
         'Workout',
         secondary='workout_exercises',
-        back_populates='exercises'
+        back_populates='exercises',
+        overlaps='workout_exercises'
     )
 
     # Model Validations
@@ -61,12 +62,14 @@ class Workout(db.Model):
     workout_exercises = db.relationship(
         'WorkoutExercise',
         back_populates='workout',
-        cascade='all, delete-orphan'
+        cascade='all, delete-orphan',
+        overlaps='workouts'
     )
     exercises = db.relationship(
         'Exercise',
         secondary='workout_exercises',
-        back_populates='workouts'
+        back_populates='workouts',
+        overlaps='workout_exercises'
     )
 
     # Model Validation
@@ -98,9 +101,9 @@ class WorkoutExercise(db.Model):
     sets = db.Column(db.Integer, nullable=True)
     duration_seconds = db.Column(db.Integer, nullable=True)
 
-    # Relationships
-    workout = db.relationship('Workout', back_populates='workout_exercises')
-    exercise = db.relationship('Exercise', back_populates='workout_exercises')
+    # Relationships (declare once, include overlaps to silence SAWarnings)
+    workout = db.relationship('Workout', back_populates='workout_exercises', overlaps='exercises,workouts')
+    exercise = db.relationship('Exercise', back_populates='workout_exercises', overlaps='exercises,workouts')
 
     # Model Validations
     @validates('reps', 'sets', 'duration_seconds')

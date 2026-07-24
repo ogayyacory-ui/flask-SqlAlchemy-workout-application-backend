@@ -17,9 +17,7 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 migrate = Migrate(app, db)
 
-# Create tables automatically in development if they don't exist
-with app.app_context():
-    db.create_all()
+# Note: table creation is handled via migrations in production; avoid create_all() here
 
 # Initialize Schemas
 exercise_schema = ExerciseSchema()
@@ -126,6 +124,9 @@ def delete_exercise(id):
     return make_response(jsonify({"message": "Exercise and associated records deleted"}), 200)
 
 # --- JOIN TABLE ENDPOINT ---
+@app.route('/about', methods=['GET'])
+def get_about():
+    return make_response(jsonify({"message": "This is the Workout Tracker API"}), 200)
 
 @app.route('/workouts/<int:workout_id>/exercises/<int:exercise_id>/workout_exercises', methods=['POST'])
 def add_exercise_to_workout(workout_id, exercise_id):
@@ -156,4 +157,4 @@ def add_exercise_to_workout(workout_id, exercise_id):
         return make_response(jsonify({"error": str(e)}), 400)
 
 if __name__ == '__main__':
-    app.run(port=5000, debug=True)
+    app.run(port=5500, debug=True)
