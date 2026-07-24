@@ -5,16 +5,21 @@ from flask_migrate import Migrate
 from marshmallow import ValidationError
 
 
-from models import db, WorkoutExercise, Workout
-from schemas import WorkoutSchema, WorkoutExerciseSchema, ExerciseSchema, ExerciseDetailsSchema
+from models import db, WorkoutExercise, Workout, Exercise
+from schemas import WorkoutSchema, WorkoutExerciseSchema, ExerciseSchema, ExerciseDetailSchema
 
 # Initialize Flask app
 app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL')
+# Allow an environment-provided DATABASE_URL, otherwise fall back to a local SQLite file
+app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'sqlite:///test.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db.init_app(app)
 migrate = Migrate(app, db)
+
+# Create tables automatically in development if they don't exist
+with app.app_context():
+    db.create_all()
 
 # Initialize Schemas
 exercise_schema = ExerciseSchema()
