@@ -28,6 +28,11 @@ workout_schema = WorkoutSchema()
 workouts_schema = WorkoutSchema(many=True)
 
 workout_exercise_schema = WorkoutExerciseSchema()
+workout_exercises_schema = WorkoutExerciseSchema(many=True)
+
+@app.errorhandler(ValidationError)
+def handle_validation_error(error):
+    return make_response(jsonify({"errors": error.messages}), 404)
 
 # --- WORKOUT ENDPOINTS ---
 
